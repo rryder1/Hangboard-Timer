@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f14" />
+    <title>Hangboard Interval Timer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <span>Hangboard</span>
+        </div>
+        <button class="ghost" id="open-settings">Presets</button>
+      </header>
+
+      <main class="screen" id="home-screen" aria-live="polite">
+        <section class="hero">
+          <h1>Start a session in seconds.</h1>
+          <p>Two purpose-built timers for max hangs and repeaters.</p>
+        </section>
+
+        <section class="workout-grid">
+          <button class="workout-card" data-start="max">
+            <div class="card-header">
+              <span class="pill">Max Hangs</span>
+              <span class="card-label">Power</span>
+            </div>
+            <div class="card-body">
+              <div class="summary" id="summary-max"></div>
+              <span class="cta">Tap to start</span>
+            </div>
+          </button>
+
+          <button class="workout-card" data-start="repeater">
+            <div class="card-header">
+              <span class="pill">Repeaters</span>
+              <span class="card-label">Capacity</span>
+            </div>
+            <div class="card-body">
+              <div class="summary" id="summary-repeater"></div>
+              <span class="cta">Tap to start</span>
+            </div>
+          </button>
+        </section>
+      </main>
+
+      <main class="screen hidden" id="timer-screen" aria-live="assertive">
+        <section class="timer-panel">
+          <div class="phase" id="phase-label">HANG</div>
+          <button class="start-button hidden" id="start-btn">Start</button>
+          <div class="countdown" id="countdown">00</div>
+          <div class="subline">
+            <span id="set-progress">Set 1 / 6</span>
+            <span id="rep-progress" class="muted">Rep 1 / 6</span>
+          </div>
+        </section>
+
+        <section class="control-row">
+          <button class="primary" id="pause-btn">Pause</button>
+          <button class="secondary" id="resume-btn" disabled>Resume</button>
+          <button class="secondary" id="end-btn">End</button>
+        </section>
+
+        <section class="control-grid">
+          <button class="ghost" id="restart-rep">Restart Rep</button>
+          <button class="ghost" id="restart-set">Restart Set</button>
+        </section>
+      </main>
+
+      <main class="screen hidden" id="complete-screen" aria-live="polite">
+        <section class="hero">
+          <h1>Session complete.</h1>
+          <p>Nice work. Want to run it again?</p>
+        </section>
+        <section class="control-row">
+          <button class="primary" id="restart-workout">Run Again</button>
+          <button class="secondary" id="back-home">Home</button>
+        </section>
+      </main>
+
+      <div class="sheet hidden" id="settings-sheet" role="dialog" aria-modal="true">
+        <div class="sheet-header">
+          <h2>Presets</h2>
+          <button class="ghost" id="close-settings">Done</button>
+        </div>
+
+        <div class="sheet-body">
+          <div class="preset-block">
+            <div class="preset-title">Max Hangs</div>
+            <div class="preset-grid">
+              <label>
+                Hang (sec)
+                <input type="number" min="1" id="max-hang" />
+              </label>
+              <label>
+                Rest (sec)
+                <input type="number" min="10" id="max-rest" />
+              </label>
+              <label>
+                Sets
+                <input type="number" min="1" id="max-sets" />
+              </label>
+            </div>
+          </div>
+
+          <div class="preset-block">
+            <div class="preset-title">Repeaters</div>
+            <div class="preset-grid">
+              <label>
+                Hang (sec)
+                <input type="number" min="1" id="rep-hang" />
+              </label>
+              <label>
+                Short Rest (sec)
+                <input type="number" min="1" id="rep-rest" />
+              </label>
+              <label>
+                Reps
+                <input type="number" min="1" id="rep-reps" />
+              </label>
+              <label>
+                Sets
+                <input type="number" min="1" id="rep-sets" />
+              </label>
+              <label>
+                Set Rest (sec)
+                <input type="number" min="10" id="rep-long-rest" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="primary" id="save-settings">Save Presets</button>
+          <button class="ghost" id="reset-settings">Reset Defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
