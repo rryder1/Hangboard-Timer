@@ -361,6 +361,28 @@ input {
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 1rem;
+  width: 100%;
+}
+
+@media (max-width: 480px) {
+  .sheet {
+    padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .sheet > div {
+    border-radius: 18px;
+    padding: 18px;
+    max-height: 88vh;
+  }
+
+  .preset-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sheet-footer {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 720px) {
