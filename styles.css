@@ -174,26 +174,12 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-.panel-top {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 6px;
-}
-
 .phase {
   font-size: 1.1rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--accent-soft);
   margin-bottom: 12px;
-}
-
-.mini {
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
 }
 
 .countdown {
