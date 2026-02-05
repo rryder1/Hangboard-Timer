@@ -13,8 +13,6 @@ const DEFAULT_PRESETS = {
   },
 };
 
-const STORAGE_KEY = "hangboard_presets_v1";
-
 const state = {
   mode: null,
   phase: "idle",
@@ -28,7 +26,7 @@ const state = {
   lastSecondBeep: null,
 };
 
-let presets = loadPresets();
+const presets = { ...DEFAULT_PRESETS };
 let audioContext = null;
 
 const elements = {
@@ -40,6 +38,7 @@ const elements = {
   setProgress: document.getElementById("set-progress"),
   repProgress: document.getElementById("rep-progress"),
   startBtn: document.getElementById("start-btn"),
+  editParams: document.getElementById("edit-params"),
   pause: document.getElementById("pause-btn"),
   resume: document.getElementById("resume-btn"),
   end: document.getElementById("end-btn"),
@@ -49,36 +48,14 @@ const elements = {
   backHome: document.getElementById("back-home"),
   summaryMax: document.getElementById("summary-max"),
   summaryRepeater: document.getElementById("summary-repeater"),
-  settingsSheet: document.getElementById("settings-sheet"),
-  openSettings: document.getElementById("open-settings"),
-  closeSettings: document.getElementById("close-settings"),
-  saveSettings: document.getElementById("save-settings"),
-  resetSettings: document.getElementById("reset-settings"),
-  maxHang: document.getElementById("max-hang"),
-  maxRest: document.getElementById("max-rest"),
-  maxSets: document.getElementById("max-sets"),
-  repHang: document.getElementById("rep-hang"),
-  repRest: document.getElementById("rep-rest"),
-  repReps: document.getElementById("rep-reps"),
-  repSets: document.getElementById("rep-sets"),
-  repLongRest: document.getElementById("rep-long-rest"),
+  editSheet: document.getElementById("edit-sheet"),
+  editTitle: document.getElementById("edit-title"),
+  editBody: document.getElementById("edit-body"),
+  saveEdit: document.getElementById("save-edit"),
+  cancelEdit: document.getElementById("cancel-edit"),
 };
 
-function loadPresets() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      return { ...DEFAULT_PRESETS, ...JSON.parse(saved) };
-    }
-  } catch (error) {
-    console.warn("Failed to load presets", error);
-  }
-  return { ...DEFAULT_PRESETS };
-}
-
-function savePresets() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
-}
+let draftConfig = null;
 
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -95,58 +72,72 @@ function updateSummary() {
   elements.summaryRepeater.textContent = `${rep.sets} sets · ${rep.reps} reps · ${rep.hangTime}s/${rep.shortRestTime}s · ${formatTime(rep.longRestTime)} rest`;
 }
 
-function openSettings() {
-  elements.settingsSheet.classList.remove("hidden");
-  fillSettingsFields();
+function getConfig() {
+  return state.mode === "max" ? presets.max : presets.repeater;
 }
 
-function closeSettings() {
-  elements.settingsSheet.classList.add("hidden");
+function openEditSheet() {
+  if (!state.mode) return;
+  draftConfig = { ...getConfig() };
+  renderEditFields();
+  elements.editTitle.textContent = state.mode === "max" ? "Edit Max Hangs" : "Edit Repeaters";
+  elements.editSheet.classList.remove("hidden");
 }
 
-function fillSettingsFields() {
-  elements.maxHang.value = presets.max.hangTime;
-  elements.maxRest.value = presets.max.restTime;
-  elements.maxSets.value = presets.max.sets;
-
-  elements.repHang.value = presets.repeater.hangTime;
-  elements.repRest.value = presets.repeater.shortRestTime;
-  elements.repReps.value = presets.repeater.reps;
-  elements.repSets.value = presets.repeater.sets;
-  elements.repLongRest.value = presets.repeater.longRestTime;
+function closeEditSheet() {
+  elements.editSheet.classList.add("hidden");
+  draftConfig = null;
 }
 
-function applySettings() {
-  presets = {
-    max: {
-      hangTime: clampNumber(elements.maxHang.value, 1, 90),
-      restTime: clampNumber(elements.maxRest.value, 10, 600),
-      sets: clampNumber(elements.maxSets.value, 1, 20),
-    },
-    repeater: {
-      hangTime: clampNumber(elements.repHang.value, 1, 30),
-      shortRestTime: clampNumber(elements.repRest.value, 1, 30),
-      reps: clampNumber(elements.repReps.value, 1, 20),
-      sets: clampNumber(elements.repSets.value, 1, 20),
-      longRestTime: clampNumber(elements.repLongRest.value, 30, 600),
-    },
-  };
-  savePresets();
+function renderEditFields() {
+  const fields = [];
+  if (state.mode === "max") {
+    fields.push(inputField("Hang (sec)", "hangTime", draftConfig.hangTime, 1, 90));
+    fields.push(inputField("Rest (sec)", "restTime", draftConfig.restTime, 10, 600));
+    fields.push(inputField("Sets", "sets", draftConfig.sets, 1, 20));
+  } else {
+    fields.push(inputField("Hang (sec)", "hangTime", draftConfig.hangTime, 1, 30));
+    fields.push(inputField("Short Rest (sec)", "shortRestTime", draftConfig.shortRestTime, 1, 30));
+    fields.push(inputField("Reps", "reps", draftConfig.reps, 1, 20));
+    fields.push(inputField("Sets", "sets", draftConfig.sets, 1, 20));
+    fields.push(inputField("Set Rest (sec)", "longRestTime", draftConfig.longRestTime, 30, 600));
+  }
+  elements.editBody.innerHTML = fields.join("");
+}
+
+function inputField(label, key, value, min, max) {
+  return `
+    <label class="edit-field">
+      ${label}
+      <input type="number" min="${min}" max="${max}" value="${value}" data-key="${key}" />
+    </label>
+  `;
+}
+
+function applyEdits() {
+  if (!draftConfig) return;
+  elements.editBody.querySelectorAll("input[data-key]").forEach((input) => {
+    const key = input.dataset.key;
+    const min = Number(input.min || 1);
+    const max = Number(input.max || 999);
+    const parsed = Number(input.value);
+    const safeValue = Number.isNaN(parsed) ? min : Math.min(Math.max(parsed, min), max);
+    draftConfig[key] = safeValue;
+  });
+
+  if (state.mode === "max") {
+    presets.max = { ...presets.max, ...draftConfig };
+  } else {
+    presets.repeater = { ...presets.repeater, ...draftConfig };
+  }
+
   updateSummary();
+  if (state.phase === "idle") {
+    updateTimerUI();
+  }
+  closeEditSheet();
 }
 
-function resetSettings() {
-  presets = { ...DEFAULT_PRESETS };
-  savePresets();
-  fillSettingsFields();
-  updateSummary();
-}
-
-function clampNumber(value, min, max) {
-  const parsed = Number(value);
-  if (Number.isNaN(parsed)) return min;
-  return Math.min(Math.max(parsed, min), max);
-}
 
 function showScreen(target) {
   elements.home.classList.add("hidden");
@@ -417,6 +408,10 @@ function attachListeners() {
     beginCountdown();
   });
 
+  elements.editParams.addEventListener("click", openEditSheet);
+  elements.cancelEdit.addEventListener("click", closeEditSheet);
+  elements.saveEdit.addEventListener("click", applyEdits);
+
   elements.pause.addEventListener("click", pauseTimer);
   elements.resume.addEventListener("click", resumeTimer);
   elements.end.addEventListener("click", endWorkout);
@@ -427,13 +422,6 @@ function attachListeners() {
   });
   elements.backHome.addEventListener("click", () => showScreen(elements.home));
 
-  elements.openSettings.addEventListener("click", openSettings);
-  elements.closeSettings.addEventListener("click", closeSettings);
-  elements.saveSettings.addEventListener("click", () => {
-    applySettings();
-    closeSettings();
-  });
-  elements.resetSettings.addEventListener("click", resetSettings);
 }
 
 updateSummary();

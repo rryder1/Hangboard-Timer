@@ -20,7 +20,6 @@
           <span class="dot"></span>
           <span>Hangboard</span>
         </div>
-        <button class="ghost" id="open-settings">Presets</button>
       </header>
 
       <main class="screen" id="home-screen" aria-live="polite">
@@ -56,7 +55,10 @@
 
       <main class="screen hidden" id="timer-screen" aria-live="assertive">
         <section class="timer-panel">
-          <div class="phase" id="phase-label">HANG</div>
+          <div class="panel-top">
+            <div class="phase" id="phase-label">HANG</div>
+            <button class="ghost mini" id="edit-params">Edit</button>
+          </div>
           <button class="start-button hidden" id="start-btn">Start</button>
           <div class="countdown" id="countdown">00</div>
           <div class="subline">
@@ -88,63 +90,19 @@
         </section>
       </main>
 
-      <div class="sheet hidden" id="settings-sheet" role="dialog" aria-modal="true">
-        <div class="sheet-header">
-          <h2>Presets</h2>
-          <button class="ghost" id="close-settings">Done</button>
-        </div>
-
-        <div class="sheet-body">
-          <div class="preset-block">
-            <div class="preset-title">Max Hangs</div>
-            <div class="preset-grid">
-              <label>
-                Hang (sec)
-                <input type="number" min="1" id="max-hang" />
-              </label>
-              <label>
-                Rest (sec)
-                <input type="number" min="10" id="max-rest" />
-              </label>
-              <label>
-                Sets
-                <input type="number" min="1" id="max-sets" />
-              </label>
-            </div>
+      <div class="sheet hidden" id="edit-sheet" role="dialog" aria-modal="true">
+        <div>
+          <div class="sheet-header">
+            <h2 id="edit-title">Edit</h2>
           </div>
-
-          <div class="preset-block">
-            <div class="preset-title">Repeaters</div>
-            <div class="preset-grid">
-              <label>
-                Hang (sec)
-                <input type="number" min="1" id="rep-hang" />
-              </label>
-              <label>
-                Short Rest (sec)
-                <input type="number" min="1" id="rep-rest" />
-              </label>
-              <label>
-                Reps
-                <input type="number" min="1" id="rep-reps" />
-              </label>
-              <label>
-                Sets
-                <input type="number" min="1" id="rep-sets" />
-              </label>
-              <label>
-                Set Rest (sec)
-                <input type="number" min="10" id="rep-long-rest" />
-              </label>
-            </div>
+          <div class="sheet-body" id="edit-body"></div>
+          <div class="sheet-footer">
+            <button class="primary" id="save-edit">Save</button>
+            <button class="ghost" id="cancel-edit">Cancel</button>
           </div>
-        </div>
-
-        <div class="sheet-footer">
-          <button class="primary" id="save-settings">Save Presets</button>
-          <button class="ghost" id="reset-settings">Reset Defaults</button>
         </div>
       </div>
+
     </div>
 
     <script src="app.js"></script>
