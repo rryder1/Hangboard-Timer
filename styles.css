@@ -327,6 +327,8 @@ button:hover:not(:disabled) {
   border: 1px solid rgba(255, 255, 255, 0.05);
   max-height: 85vh;
   overflow: hidden;
+  width: min(100%, 640px);
+  margin: 0 auto;
 }
 
 .preset-block {
@@ -366,14 +368,17 @@ input {
 
 @media (max-width: 480px) {
   .sheet {
-    padding: 12px;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    align-items: flex-end;
   }
 
   .sheet > div {
-    border-radius: 18px;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
     padding: 18px;
-    max-height: 88vh;
+    max-height: 90vh;
   }
 
   .preset-grid {
