@@ -53,9 +53,13 @@ const elements = {
   editBody: document.getElementById("edit-body"),
   saveEdit: document.getElementById("save-edit"),
   cancelEdit: document.getElementById("cancel-edit"),
+  ringProgress: document.querySelector(".ring-progress"),
 };
 
 let draftConfig = null;
+const ringState = {
+  circumference: 0,
+};
 
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -203,6 +207,7 @@ function updateTimerUI() {
     elements.repProgress.classList.add("muted");
     elements.repProgress.textContent = "Rep 1 / 1";
   }
+  updateRing();
 }
 
 function phaseLabel(phase) {
@@ -216,6 +221,25 @@ function phaseLabel(phase) {
 
 function getTotalSets() {
   return state.mode === "max" ? presets.max.sets : presets.repeater.sets;
+}
+
+function initRing() {
+  if (!elements.ringProgress) return;
+  const radius = Number(elements.ringProgress.getAttribute("r")) || 90;
+  ringState.circumference = 2 * Math.PI * radius;
+  elements.ringProgress.style.strokeDasharray = `${ringState.circumference}`;
+  elements.ringProgress.style.strokeDashoffset = `${ringState.circumference}`;
+}
+
+function updateRing() {
+  if (!elements.ringProgress || ringState.circumference === 0) return;
+  if (state.durationMs <= 0) {
+    elements.ringProgress.style.strokeDashoffset = `${ringState.circumference}`;
+    return;
+  }
+  const progress = Math.max(0, Math.min(1, state.remainingMs / state.durationMs));
+  const offset = ringState.circumference * (1 - progress);
+  elements.ringProgress.style.strokeDashoffset = `${offset}`;
 }
 
 function tick() {
@@ -397,6 +421,18 @@ function showStartButton(show) {
 }
 
 function attachListeners() {
+  document.querySelectorAll("button").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.disabled) return;
+      button.classList.remove("tap-animate");
+      void button.offsetWidth;
+      button.classList.add("tap-animate");
+    });
+    button.addEventListener("animationend", () => {
+      button.classList.remove("tap-animate");
+    });
+  });
+
   document.querySelectorAll("[data-start]").forEach((button) => {
     button.addEventListener("click", () => {
       startWorkout(button.dataset.start);
@@ -425,4 +461,11 @@ function attachListeners() {
 }
 
 updateSummary();
+initRing();
 attachListeners();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}

@@ -174,6 +174,38 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
+.timer-display {
+  position: relative;
+  width: min(320px, 80vw);
+  height: min(320px, 80vw);
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 14;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 565;
+  stroke-dashoffset: 565;
+  transition: stroke-dashoffset 0.2s linear;
+  filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.35));
+}
+
 .phase {
   font-size: 1.1rem;
   letter-spacing: 0.3em;
@@ -183,7 +215,7 @@ body {
 }
 
 .countdown {
-  font-size: clamp(4rem, 20vw, 8rem);
+  font-size: clamp(3.1rem, 15vw, 6.6rem);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -228,6 +260,22 @@ button {
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+@keyframes tapPulse {
+  0% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tap-animate {
+  animation: tapPulse 180ms ease;
 }
 
 button:disabled {

@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0f14" />
     <title>Hangboard Interval Timer</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -57,7 +60,13 @@
         <section class="timer-panel">
           <div class="phase" id="phase-label">HANG</div>
           <button class="start-button hidden" id="start-btn">Start</button>
-          <div class="countdown" id="countdown">00</div>
+          <div class="timer-display">
+            <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="ring-track" cx="110" cy="110" r="90"></circle>
+              <circle class="ring-progress" cx="110" cy="110" r="90"></circle>
+            </svg>
+            <div class="countdown" id="countdown">00</div>
+          </div>
           <div class="subline">
             <span id="set-progress">Set 1 / 6</span>
             <span id="rep-progress" class="muted">Rep 1 / 6</span>
