@@ -54,12 +54,16 @@ const elements = {
   saveEdit: document.getElementById("save-edit"),
   cancelEdit: document.getElementById("cancel-edit"),
   ringProgress: document.querySelector(".ring-progress"),
+  wakeToggle: document.getElementById("wake-toggle"),
+  timerDisplay: document.getElementById("timer-display"),
 };
 
 let draftConfig = null;
 const ringState = {
   circumference: 0,
 };
+let wakeLock = null;
+let wakeRequested = false;
 
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -82,6 +86,9 @@ function getConfig() {
 
 function openEditSheet() {
   if (!state.mode) return;
+  if (state.running) {
+    pauseTimer();
+  }
   draftConfig = { ...getConfig() };
   renderEditFields();
   elements.editTitle.textContent = state.mode === "max" ? "Edit Max Hangs" : "Edit Repeaters";
@@ -346,11 +353,13 @@ function restartSet() {
 
 function endWorkout() {
   stopTimer();
+  releaseWakeLock();
   showScreen(elements.home);
 }
 
 function completeWorkout() {
   stopTimer();
+  releaseWakeLock();
   showScreen(elements.complete);
   buzz("complete");
 }
@@ -413,10 +422,10 @@ function buzz(type) {
 function showStartButton(show) {
   if (show) {
     elements.startBtn.classList.remove("hidden");
-    elements.countdown.classList.add("hidden");
+    elements.timerDisplay.classList.add("hidden");
   } else {
     elements.startBtn.classList.add("hidden");
-    elements.countdown.classList.remove("hidden");
+    elements.timerDisplay.classList.remove("hidden");
   }
 }
 
@@ -448,6 +457,8 @@ function attachListeners() {
   elements.cancelEdit.addEventListener("click", closeEditSheet);
   elements.saveEdit.addEventListener("click", applyEdits);
 
+  elements.wakeToggle.addEventListener("click", toggleWakeLock);
+
   elements.pause.addEventListener("click", pauseTimer);
   elements.resume.addEventListener("click", resumeTimer);
   elements.end.addEventListener("click", endWorkout);
@@ -460,12 +471,75 @@ function attachListeners() {
 
 }
 
+async function toggleWakeLock() {
+  if (!("wakeLock" in navigator)) {
+    elements.wakeToggle.textContent = "Wake Lock N/A";
+    elements.wakeToggle.disabled = true;
+    return;
+  }
+
+  if (wakeLock) {
+    await releaseWakeLock();
+    return;
+  }
+
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeRequested = true;
+    updateWakeButton();
+    wakeLock.addEventListener("release", () => {
+      wakeLock = null;
+      updateWakeButton();
+    });
+  } catch (error) {
+    wakeLock = null;
+    wakeRequested = false;
+    updateWakeButton();
+  }
+}
+
+async function releaseWakeLock() {
+  try {
+    if (wakeLock) {
+      await wakeLock.release();
+    }
+  } catch (_) {
+  } finally {
+    wakeLock = null;
+    wakeRequested = false;
+    updateWakeButton();
+  }
+}
+
+function updateWakeButton() {
+  if (!elements.wakeToggle) return;
+  const enabled = !!wakeLock;
+  elements.wakeToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+  elements.wakeToggle.textContent = enabled ? "Wake Lock On" : "Wake Lock Off";
+}
+
 updateSummary();
 initRing();
 attachListeners();
+updateWakeButton();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+if ("wakeLock" in navigator) {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && wakeRequested && !wakeLock) {
+      navigator.wakeLock.request("screen").then((lock) => {
+        wakeLock = lock;
+        updateWakeButton();
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+          updateWakeButton();
+        });
+      }).catch(() => {});
+    }
   });
 }

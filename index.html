@@ -23,6 +23,7 @@
           <span class="dot"></span>
           <span>Hangboard</span>
         </div>
+        <button class="ghost" id="wake-toggle" aria-pressed="false">Wake Lock Off</button>
       </header>
 
       <main class="screen" id="home-screen" aria-live="polite">
@@ -60,7 +61,7 @@
         <section class="timer-panel">
           <div class="phase" id="phase-label">HANG</div>
           <button class="start-button hidden" id="start-btn">Start</button>
-          <div class="timer-display">
+          <div class="timer-display hidden" id="timer-display">
             <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
               <circle class="ring-track" cx="110" cy="110" r="90"></circle>
               <circle class="ring-progress" cx="110" cy="110" r="90"></circle>

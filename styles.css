@@ -183,6 +183,10 @@ body {
   place-items: center;
 }
 
+.timer-display.hidden {
+  display: none;
+}
+
 .ring {
   position: absolute;
   inset: 0;
